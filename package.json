@@ -1,0 +1,11 @@
+{
+  "name": "flick-aim-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aim trainer with SQLite leaderboard API",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check script.js && node --check account-service.js"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ThriveAim — Entraînement de visée FPS : Flick, Tracking, Switching, Reflex et Survie avec suivi de progression et classement." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='8' fill='%230c0f15'/%3E%3Ccircle cx='18' cy='18' r='12' stroke='%2322d3ee' stroke-width='2.2' stroke-opacity='0.35'/%3E%3Cpath d='M18 4v6M18 26v6M4 18h6M26 18h6' stroke='%2322d3ee' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M11 23l7-11 7 11' stroke='%2322d3ee' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='18' r='2.2' fill='%2322d3ee'/%3E%3C/svg%3E" />
+  <title>ThriveAim</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="brand" aria-label="ThriveAim">
+        <svg class="brand-logo" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.2" stroke-opacity="0.3"/>
+          <path d="M18 4v6M18 26v6M4 18h6M26 18h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M11 23l7-11 7 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="18" cy="18" r="2.2" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">Thrive<span class="brand-accent">Aim</span></span>
+      </div>
+      <div class="hud-stats">
+        <div class="stat">
+          <span id="primary-stat-label" class="stat-label">Score</span>
+          <span id="score" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Temps</span>
+          <span id="timer" class="stat-value">60.0s</span>
+        </div>
+        <div class="stat stat-combo">
+          <span class="stat-label">Combo</span>
+          <span id="combo" class="stat-value combo-value">0</span>
+        </div>
+        <span id="difficulty-badge" class="difficulty-badge difficulty-medium">Medium</span>
+      </div>
+
+      <nav class="mode-switch" aria-label="Mode de jeu">
+        <button id="mode-flicking-btn" class="mode-btn active" type="button" data-mode="flicking">Flick</button>
+        <button id="mode-tracking-btn" class="mode-btn" type="button" data-mode="tracking">Tracking</button>
+        <button id="mode-switching-btn" class="mode-btn" type="button" data-mode="switching">Switching</button>
+        <button id="mode-reflex-btn" class="mode-btn" type="button" data-game-mode="reflex">Reflex</button>
+        <button id="mode-survival-btn" class="mode-btn" type="button" data-game-mode="survival">Survie</button>
+      </nav>
+
+      <div class="hud-actions">
+        <button id="account-btn" class="btn btn-icon account-btn" type="button" aria-label="Compte" title="Compte">👤</button>
+        <button id="hud-start-btn" class="btn btn-primary" type="button"><span class="btn-icon-mark">▶</span> Start</button>
+        <button id="hud-restart-btn" class="btn btn-secondary" type="button"><span class="btn-icon-mark">↻</span> Restart</button>
+        <button id="pause-btn" class="btn btn-icon" type="button" aria-label="Mettre en pause" title="Pause"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+        <button id="settings-btn" class="btn btn-icon" type="button" aria-label="Settings" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button id="ranking-btn" class="btn btn-icon rank-icon-btn" type="button" aria-label="Classement" title="Classement">
+          <svg class="rank-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v4a4 4 0 0 1-8 0V3Z"/><path d="M8 5H5v2a4 4 0 0 0 4 4M16 5h3v2a4 4 0 0 1-4 4M12 11v5M8 21h8M9 16h6v5H9z"/></svg>
+        </button>
+        <button id="stats-btn" class="btn btn-icon" type="button" aria-label="Statistiques" title="Statistiques"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-8M22 19V3"/><path d="M2 19h21"/></svg></button>
+      </div>
+    </header>
+
+    <main class="arena-wrapper">
+      <canvas id="game-canvas" aria-label="Zone de jeu Flick Aim Trainer"></canvas>
+
+      <div id="start-overlay" class="overlay">
+        <div class="panel">
+          <h1 id="start-title" class="title">Flick Trainer</h1>
+          <p id="start-subtitle" class="subtitle">60 secondes · Cible fixe · Précision et vitesse</p>
+          <div class="difficulty-selector" role="group" aria-label="Difficulté">
+            <button class="difficulty-btn" type="button" data-difficulty="easy">Easy</button>
+            <button class="difficulty-btn active" type="button" data-difficulty="medium">Medium</button>
+            <button class="difficulty-btn" type="button" data-difficulty="hard">Hard</button>
+          </div>
+          <label class="duration-choice" for="start-duration">Durée de la session
+            <select id="start-duration" class="duration-select">
+              <option value="30">30 secondes</option>
+              <option value="60" selected>60 secondes</option>
+              <option value="90">90 secondes</option>
+              <option value="120">2 minutes</option>
+            </select>
+          </label>
+          <label class="variant-choice" for="scenario-select">Variante de session <select id="scenario-select" class="duration-select"><option value="standard">Standard</option><option value="precision">Précision</option><option value="rush">Rapide</option><option value="vanish">Cibles furtives</option><option value="decoy">Leurres</option></select></label>
+          <div class="scenario-selector scenario-selector-wide legacy-scenario-list" role="group" aria-label="Scénario">
+            <button class="scenario-btn active" type="button" data-scenario="standard"><span>Standard</span><small>Équilibré</small></button>
+            <button class="scenario-btn" type="button" data-scenario="precision"><span>Focus</span><small>Petites cibles</small></button>
+            <button class="scenario-btn" type="button" data-scenario="rush"><span>Overdrive</span><small>Rythme rapide</small></button>
+            <button class="scenario-btn" type="button" data-scenario="vanish"><span>Vanish</span><small>Cibles furtives</small></button>
+            <button class="scenario-btn" type="button" data-scenario="decoy"><span>Mirage</span><small>Leurres actifs</small></button>
+            <button class="scenario-btn" type="button" data-scenario="reflex"><span>Reflex</span><small>Réaction pure</small></button>
+            <button class="scenario-btn" type="button" data-scenario="survival"><span>Survivor</span><small>3 vies</small></button>
+          </div>
+          <div class="start-actions">
+            <button id="start-btn" class="btn btn-primary btn-lg" type="button">Start</button>
+            <button id="warmup-btn" class="btn btn-secondary btn-lg" type="button">Warm-up</button>
+          </div>
+          <div class="trainer-overview" aria-live="polite">
+            <div class="overview-rank" id="overview-rank-icon"></div>
+            <div class="overview-copy"><span class="overview-kicker">Progression</span><strong id="overview-rank-label">Aim Beginner</strong><span id="overview-best">Aucun record</span></div>
+            <div class="overview-copy overview-streak"><span class="overview-kicker">Série</span><strong id="overview-streak">0 session</strong><span id="daily-status">Défi du jour disponible</span></div>
+          </div>
+          <button id="daily-challenge-btn" class="daily-challenge-btn" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.2 6.2L20 10l-5.8 2.1L12 18l-2.2-5.9L4 10l5.8-1.8L12 2Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg><span>Défi du jour</span><small id="daily-challenge-label">Chargement…</small></button>
+          <div class="missions-box"><div class="missions-heading"><span>Missions du jour</span><small id="mission-summary">0 / 3</small></div><div id="mission-list" class="mission-list"></div></div>
+          <p class="warmup-hint">Warm-up : 2 min (Flicking · Tracking · Switching, 40s chacun)</p>
+        </div>
+      </div>
+
+      <div id="warmup-countdown-overlay" class="overlay hidden">
+        <div class="panel countdown-panel">
+          <span id="countdown-step" class="countdown-step">Exercice 2 / 3</span>
+          <h2 id="countdown-mode-name" class="title">Tracking</h2>
+          <div id="countdown-number" class="countdown-number">3</div>
+          <button id="countdown-quit-btn" class="btn btn-secondary" type="button">Quitter</button>
+        </div>
+      </div>
+
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="panel pause-panel">
+          <div class="pause-orb"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></div>
+          <h2 class="title">Session en pause</h2>
+          <p class="subtitle">Ton temps restant est conservé.</p>
+          <button id="resume-btn" class="btn btn-primary btn-lg" type="button">Reprendre</button>
+        </div>
+      </div>
+
+      <div id="end-overlay" class="overlay hidden">
+        <div class="panel">
+          <h2 id="end-title" class="title">Session terminée</h2>
+          <div class="end-showcase">
+            <div id="final-rank-icon" class="end-rank-icon"></div>
+            <div class="end-showcase-copy"><span class="overview-kicker">Rang de la session</span><strong id="final-rank-label">Aim Beginner</strong><span id="final-performance">0 pts/min</span></div>
+            <div class="end-showcase-copy"><span class="overview-kicker">Combo maximal</span><strong id="final-best-combo">0</strong><span id="final-next-rank">Continue pour progresser</span></div>
+            <div class="end-progress-wrap"><div class="end-progress-label"><span>Progression du rang</span><strong id="final-record-status">Session enregistrée</strong></div><div class="end-progress-track"><span id="final-rank-progress"></span></div></div>
+          </div>
+          <div id="flick-results" class="results">
+            <div class="result-item">
+              <span class="result-label">Cibles touchées</span>
+              <span id="final-score" class="result-value">0</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Précision</span>
+              <span id="final-accuracy" class="result-value">0%</span>
+            </div>
+          </div>
+          <div id="tracking-results" class="results hidden">
+            <div class="result-item">
+              <span class="result-label">Temps sur cible</span>
+              <span id="final-time-on-target" class="result-value">0.0s</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Tracking accuracy</span>
+              <span id="final-tracking-accuracy" class="result-value">0%</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Durée totale</span>
+              <span id="final-total-duration" class="result-value">60.0s</span>
+            </div>
+          </div>
+          <div id="switching-results" class="results results-grid hidden">
+            <div class="result-item">
+              <span class="result-label">Cibles touchées</span>
+              <span id="final-switching-hits" class="result-value">0</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Tirs manqués</span>
+              <span id="final-switching-misses" class="result-value">0</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Précision</span>
+              <span id="final-switching-accuracy" class="result-value">0%</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Temps moyen / élim.</span>
+              <span id="final-switching-avg-time" class="result-value">—</span>
+            </div>
+          </div>
+          <div id="warmup-results" class="warmup-results hidden">
+            <div class="warmup-card">
+              <span class="result-label">Flicking</span>
+              <span id="warmup-flick-score" class="warmup-card-value">0</span>
+              <span id="warmup-flick-detail" class="warmup-card-detail">Précision : 0%</span>
+            </div>
+            <div class="warmup-card">
+              <span class="result-label">Tracking</span>
+              <span id="warmup-tracking-score" class="warmup-card-value">0.0s</span>
+              <span id="warmup-tracking-detail" class="warmup-card-detail">Précision : 0%</span>
+            </div>
+            <div class="warmup-card">
+              <span class="result-label">Target Switching</span>
+              <span id="warmup-switching-score" class="warmup-card-value">0</span>
+              <span id="warmup-switching-detail" class="warmup-card-detail">Précision : 0% · —</span>
+            </div>
+          </div>
+          <div class="difficulty-selector" role="group" aria-label="Difficulté">
+            <button class="difficulty-btn" type="button" data-difficulty="easy">Easy</button>
+            <button class="difficulty-btn active" type="button" data-difficulty="medium">Medium</button>
+            <button class="difficulty-btn" type="button" data-difficulty="hard">Hard</button>
+          </div>
+          <div class="end-actions">
+            <button id="restart-btn" class="btn btn-primary btn-lg" type="button">Restart</button>
+            <button id="warmup-quit-btn" class="btn btn-secondary btn-lg hidden" type="button">Quitter</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="settings-overlay" class="overlay overlay-settings hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="panel settings-panel">
+          <div class="settings-header">
+            <h2 id="settings-title" class="title settings-title">Réglages</h2>
+            <span class="settings-section-label">Crosshair</span>
+          </div>
+
+          <div class="crosshair-preview-box">
+            <canvas id="crosshair-preview-canvas" width="220" height="120" aria-label="Aperçu du viseur"></canvas>
+          </div>
+
+          <div class="settings-form">
+            <div class="setting-row">
+              <label for="training-duration" class="setting-label">Durée du training</label>
+              <select id="training-duration" class="duration-select">
+                <option value="30">30 secondes</option>
+                <option value="60" selected>60 secondes</option>
+                <option value="90">90 secondes</option>
+                <option value="120">2 minutes</option>
+              </select>
+            </div>
+            <label class="setting-row setting-toggle-row" for="sound-enabled">
+              <span class="setting-label">Feedback sonore</span>
+              <input id="sound-enabled" class="toggle-input" type="checkbox" checked />
+            </label>
+            <label class="setting-row setting-toggle-row" for="reduced-motion">
+              <span class="setting-label">Réduire les animations</span>
+              <input id="reduced-motion" class="toggle-input" type="checkbox" />
+            </label>
+            <div class="settings-section-label custom-training-title">Entraînement personnalisé</div>
+            <div class="setting-row"><label for="target-scale" class="setting-label">Taille des cibles</label><div class="setting-control-range"><input id="target-scale" class="range-input" type="range" min="70" max="130" step="5" value="100" /><span id="target-scale-value" class="setting-value">100%</span></div></div>
+            <div class="setting-row"><label for="speed-scale" class="setting-label">Vitesse des cibles</label><div class="setting-control-range"><input id="speed-scale" class="range-input" type="range" min="70" max="140" step="5" value="100" /><span id="speed-scale-value" class="setting-value">100%</span></div></div>
+            <div class="setting-row"><label for="theme-select" class="setting-label">Ambiance visuelle</label><select id="theme-select" class="duration-select"><option value="midnight">Midnight</option><option value="synthwave">Synthwave</option><option value="ember">Ember</option></select></div>
+            <div class="settings-section-label custom-training-title">Scénario personnalisé</div>
+            <div class="custom-scenario-grid">
+              <input id="custom-scenario-name" maxlength="32" placeholder="Nom du scénario" />
+              <select id="custom-scenario-mode" class="duration-select"><option value="flicking">Flicking</option><option value="tracking">Tracking</option><option value="switching">Switching</option></select>
+              <select id="custom-scenario-duration" class="duration-select"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="90">90 s</option><option value="120">120 s</option></select>
+              <label class="scenario-check"><input id="custom-scenario-decoys" type="checkbox" /> Leurres</label>
+              <label class="scenario-check"><input id="custom-scenario-survival" type="checkbox" /> 3 vies</label>
+              <button id="custom-scenario-save" class="btn btn-secondary" type="button">Sauvegarder et jouer</button>
+            </div>
+            <div id="custom-scenario-list" class="custom-scenario-list"></div>
+            <div class="setting-row">
+              <label for="crosshair-color" class="setting-label">Couleur</label>
+              <div class="setting-control-inline">
+                <span id="crosshair-color-value" class="setting-value">#FFFFFF</span>
+                <input id="crosshair-color" class="color-input" type="color" value="#ffffff" />
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <label for="crosshair-size" class="setting-label">Taille</label>
+              <div class="setting-control-range">
+                <input id="crosshair-size" class="range-input" type="range" min="2" max="24" step="1" value="8" />
+                <span id="crosshair-size-value" class="setting-value">8 px</span>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <label for="crosshair-thickness" class="setting-label">Épaisseur</label>
+              <div class="setting-control-range">
+                <input id="crosshair-thickness" class="range-input" type="range" min="1" max="8" step="1" value="2" />
+                <span id="crosshair-thickness-value" class="setting-value">2 px</span>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <label for="crosshair-gap" class="setting-label">Espacement central</label>
+              <div class="setting-control-range">
+                <input id="crosshair-gap" class="range-input" type="range" min="0" max="20" step="1" value="4" />
+                <span id="crosshair-gap-value" class="setting-value">4 px</span>
+              </div>
+            </div>
+
+            <label class="setting-row setting-toggle-row" for="crosshair-outline">
+              <span class="setting-label">Contour</span>
+              <input id="crosshair-outline" class="toggle-input" type="checkbox" checked />
+            </label>
+
+            <label class="setting-row setting-toggle-row" for="crosshair-hide-cursor">
+              <span class="setting-label">Masquer le curseur système</span>
+              <input id="crosshair-hide-cursor" class="toggle-input" type="checkbox" checked />
+            </label>
+          </div>
+
+          <div class="settings-footer">
+            <button id="crosshair-reset-btn" class="btn btn-secondary" type="button">Réinitialiser</button>
+            <button id="settings-close-btn" class="btn btn-primary" type="button">Fermer</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ranking-overlay" class="overlay overlay-settings hidden" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
+        <div class="panel settings-panel ranking-panel">
+          <div class="settings-header">
+            <h2 id="ranking-title" class="title settings-title">Classement</h2>
+            <span class="settings-section-label">Meilleurs scores</span>
+          </div>
+          <div class="ranking-tabs" role="tablist" aria-label="Mode du classement">
+            <button class="ranking-tab" type="button" data-ranking-mode="global">Global</button>
+            <button class="ranking-tab active" type="button" data-ranking-mode="flicking">Flick</button>
+            <button class="ranking-tab" type="button" data-ranking-mode="tracking">Tracking</button>
+            <button class="ranking-tab" type="button" data-ranking-mode="switching">Switching</button>
+            <button class="ranking-tab" type="button" data-ranking-mode="reflex">Reflex</button>
+            <button class="ranking-tab" type="button" data-ranking-mode="survival">Survie</button>
+          </div>
+          <div class="ranking-filters" aria-label="Catégorie du classement">
+            <label>Difficulté
+              <select id="ranking-difficulty" class="duration-select">
+                <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
+              </select>
+            </label>
+            <label>Durée
+              <select id="ranking-duration" class="duration-select">
+                <option value="30">30 s</option><option value="60" selected>60 s</option><option value="90">90 s</option><option value="120">2 min</option>
+              </select>
+            </label>
+            <label>Variante
+              <select id="ranking-scenario" class="duration-select">
+                <option value="standard" selected>Standard</option><option value="precision">Précision</option><option value="rush">Rapide</option><option value="vanish">Cibles furtives</option><option value="decoy">Leurres</option>
+              </select>
+            </label>
+            <label>Saison
+              <select id="ranking-season" class="duration-select"><option value="all" selected>Toutes</option><option value="current">En cours</option></select>
+            </label>
+          </div>
+          <ol id="ranking-list" class="ranking-list"></ol>
+          <div class="settings-footer">
+            <button id="ranking-reset-btn" class="btn btn-secondary" type="button">Réinitialiser</button>
+            <button id="ranking-close-btn" class="btn btn-primary" type="button">Fermer</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="account-overlay" class="overlay overlay-settings hidden" role="dialog" aria-modal="true" aria-labelledby="account-title">
+        <div class="panel settings-panel account-panel">
+          <div class="settings-header"><h2 id="account-title" class="title settings-title">Compte</h2><span id="account-status" class="settings-section-label">Invité</span></div>
+          <div id="account-guest-view">
+            <p class="account-copy">Crée un compte pour conserver tes scores et ton classement sur tous tes appareils.</p>
+            <form id="signup-form" class="account-form">
+              <input id="signup-name" required minlength="2" maxlength="24" placeholder="Pseudo" autocomplete="nickname" />
+              <input id="signup-email" required type="email" placeholder="Email" autocomplete="email" />
+              <input id="signup-password" required minlength="8" type="password" placeholder="Mot de passe (8 caractères minimum)" autocomplete="new-password" />
+              <button class="btn btn-primary" type="submit">Créer mon compte</button>
+            </form>
+            <div class="account-divider">ou</div>
+            <form id="login-form" class="account-form">
+              <input id="login-email" required type="email" placeholder="Email" autocomplete="email" />
+              <input id="login-password" required type="password" placeholder="Mot de passe" autocomplete="current-password" />
+              <button class="btn btn-secondary" type="submit">Se connecter</button>
+            </form>
+          </div>
+          <div id="account-user-view" class="hidden"><p>Connecté en tant que <strong id="account-name"></strong>.</p><button id="logout-btn" class="btn btn-secondary" type="button">Se déconnecter</button></div>
+          <div id="profile-tools" class="profile-tools hidden">
+            <div class="profile-hero"><div id="profile-avatar" class="profile-avatar">◈</div><div><span class="overview-kicker">Profil joueur</span><strong id="account-name-profile"></strong><small id="profile-link-label">Profil partageable</small></div><button id="profile-share-btn" class="btn btn-secondary" type="button">Copier le lien</button></div>
+            <form id="profile-form" class="account-form profile-form"><input id="profile-display-name" required minlength="2" maxlength="24" placeholder="Pseudo" /><select id="profile-region" class="duration-select"><option value="EU">Europe</option><option value="NA">Amérique du Nord</option><option value="AS">Asie</option><option value="OTHER">Autre région</option></select><select id="profile-avatar-select" class="duration-select"><option value="orbit">Orbit</option><option value="comet">Comet</option><option value="nova">Nova</option><option value="pulse">Pulse</option></select><button class="btn btn-primary" type="submit">Enregistrer le profil</button></form>
+            <div class="social-box"><div class="settings-section-label">Amis et comparaison</div><div class="social-search"><input id="friend-search" placeholder="Rechercher un pseudo" /><button id="friend-search-btn" class="btn btn-secondary" type="button">Chercher</button></div><div id="friend-search-results" class="social-results"></div><div id="friend-compare" class="friend-compare hidden"></div><div id="friends-list" class="social-results"></div></div>
+          </div>
+          <p id="account-feedback" class="account-feedback" role="status"></p>
+          <div class="settings-footer"><button id="account-close-btn" class="btn btn-primary" type="button">Fermer</button></div>
+        </div>
+      </div>
+
+      <div id="stats-overlay" class="overlay overlay-settings hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+        <div class="panel settings-panel stats-panel">
+          <div class="settings-header"><h2 id="stats-title" class="title settings-title">Statistiques</h2><span class="settings-section-label">Progression</span></div>
+          <div class="stats-grid">
+            <div class="stats-card"><span>Sessions</span><strong id="stats-sessions">0</strong></div>
+            <div class="stats-card"><span>Meilleur rythme</span><strong id="stats-best">—</strong></div>
+            <div class="stats-card"><span>Précision moyenne</span><strong id="stats-accuracy">0%</strong></div>
+            <div class="stats-card"><span>Série actuelle</span><strong id="stats-streak">0</strong></div>
+          </div>
+          <div class="stats-section-title">Dernières sessions</div>
+          <div class="stats-card stats-card-wide"><span>XP du profil</span><strong id="stats-xp">0 XP</strong><small id="stats-level">Niveau 1</small></div>
+          <div class="stats-section-title">Badges du profil</div>
+          <div id="stats-badges" class="badges-grid"></div>
+          <ul id="stats-list" class="stats-list"></ul>
+          <div class="stats-section-title">Évolution du rythme</div>
+          <div id="progress-chart" class="progress-chart" aria-label="Graphique de progression"></div>
+          <div class="stats-section-title">Carte de précision</div>
+          <div class="precision-map-wrap"><canvas id="precision-map" width="520" height="190" aria-label="Carte des clics réussis et manqués"></canvas><span id="precision-map-empty" class="stats-empty">Joue une session pour générer ta carte.</span></div>
+          <div class="settings-footer"><button id="stats-clear-btn" class="btn btn-secondary" type="button">Effacer l’historique</button><button id="stats-close-btn" class="btn btn-primary" type="button">Fermer</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="account-service.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
